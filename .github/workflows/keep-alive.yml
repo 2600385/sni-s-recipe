@@ -1,11 +1,14 @@
-# Supabase 무료 플랜은 7일간 요청이 없으면 창고를 일시정지한다.
-# 3일마다 가벼운 조회를 한 번 보내 깨어 있게 한다. (공개 키만 사용, 자료는 RLS로 막혀 있어 빈 결과가 돌아옴)
+# Supabase 무료 플랜은 요청이 뜸하면 창고를 일시정지한다. (11월에 3일 간격으로는 부족했음)
+# 매일 가벼운 조회를 보내 깨어 있게 하고, 실패하면 이슈를 열어 GitHub 알림으로 바로 알린다.
 name: Keep Supabase awake
 
 on:
   schedule:
-    - cron: '17 0 */3 * *'
+    - cron: '17 0 * * *'
   workflow_dispatch:
+
+permissions:
+  issues: write
 
 jobs:
   ping:
@@ -15,6 +18,17 @@ jobs:
         run: |
           code=$(curl -sS -o /dev/null -w "%{http_code}" \
             "https://tqhlzcchzjgetfwcmpfz.supabase.co/rest/v1/items?select=id&limit=1" \
-            -H "apikey: sb_publishable_qyCoxkztB1VsNgyG7iN6tQ_fWmYhOEq")
+            -H "apikey: sb_publishable_qyCoxkztB1VsNgyG7iN6tQ_fWmYhOEq" || true)
           echo "status $code"
           test "$code" = "200"
+      - name: Open an issue when the storage is asleep
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="창고가 잠들었어요 (Supabase Resume 필요)"
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "$title in:title" --json number --jq 'length')
+          if [ "$open" = "0" ]; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" \
+              --body "자동 접속이 실패했어요. supabase.com/dashboard/project/tqhlzcchzjgetfwcmpfz 에서 Resume project를 눌러주세요. 다시 켜지면 이 이슈를 닫으면 돼요."
+          fi
