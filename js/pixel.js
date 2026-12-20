@@ -30,7 +30,7 @@ const HOUSE_COLORS = Object.assign({}, COMMON, {
   n_t: '#9BE08A', n_r: '#6FCB66', n_l: '#58B552', n_o: '#2C5E2A', n_ol: '#4F9E48', star: '#FFFFFF',
   u_t: '#EAF6FF', u_r: '#C4E4FD', u_l: '#AAD5F8', u_o: '#2F5B8A', u_ol: '#7FB3E6',
   z_t: '#F6F1FF', z_r: '#E6DCFC', z_l: '#D6C8F7', z_o: '#4A3A7A', z_ol: '#A893E2', g_r2: '#F2BA2E',
-  dA: '#DDF0FF', dB: '#C6E3FC', rcA: '#D94468', rcB: '#C23458', ne1: '#FF5FA8', ne2: '#7FA8F0'
+  dA: '#DDF0FF', dB: '#C6E3FC', wA: '#FFFFFF', wB: '#F1EDF8', mA: '#FFFFFF', mB: '#EFE8FB', mV: '#D9CCF2', gT: '#FFD24A', rcA: '#D94468', rcB: '#C23458', ne1: '#FF5FA8', ne2: '#7FA8F0'
 });
 
 const W = 256, H = 160;
@@ -318,9 +318,16 @@ function house() {
     box(i0, j0, -8, n, n, 8, slabM);
     floor(i0, i0 + n, j0, j0 + n, floorFn);
   };
-  const bridge = (i0, j0, wi, dj) => {
-    box(i0, j0, -3, wi, dj, 3, 'b');
-    floor(i0, i0 + wi, j0, j0 + dj, (i, j) => ((wi > dj ? Math.floor(i) : Math.floor(j)) % 2 === 0 ? 'fA' : 'fB'));
+  // 방끼리 잇는 흰 다리 (redRun: 가운데 레드카펫 + 금색 테두리)
+  const bridge = (i0, j0, wi, dj, redRun) => {
+    box(i0, j0, -3, wi, dj, 3, 'c');
+    const along = wi > dj;
+    floor(i0, i0 + wi, j0, j0 + dj, (i, j) => {
+      const cross = along ? (j - j0) / dj : (i - i0) / wi;
+      const step = along ? i : j;
+      if (redRun && cross > 0.2 && cross < 0.8) return (cross < 0.27 || cross > 0.73) ? 'gT' : (Math.floor(step) % 2 === 0 ? 'rcA' : 'rcB');
+      return Math.floor(step) % 2 === 0 ? 'wA' : 'wB';
+    });
   };
   const wood = (i, j) => (Math.floor((i - j) / 3) % 2 === 0 ? 'fA' : 'fB');
   // 모니터 화면(왼쪽 앞면): 막대 그래프 + 반짝임
@@ -342,7 +349,16 @@ function house() {
 
   // 미술관(맨 뒤, 조금 떨어져 있음): 연보라 벽에 성공사례 액자 세 개, 레드카펫으로 이어짐
   const carpet = (i, j) => (Math.floor((i + j) / 2) % 2 === 0 ? 'rcA' : 'rcB');
-  room(-8, -8, 22, 'v', (i, j) => ((i >= 9 && i < 13) || (j >= 9 && j < 13) ? carpet(i, j) : wood(i, j)));
+  const marble = (i, j) => {
+    if (Math.abs(((i * 3 + j * 5) % 17) - 8) < 0.45 || Math.abs(((i * 5 - j * 2 + 40) % 23) - 11) < 0.4) return 'mV';
+    return (Math.floor(i / 3) + Math.floor(j / 3)) % 2 === 0 ? 'mA' : 'mB';
+  };
+  room(-8, -8, 22, 'v', (i, j) => {
+    const onI = i >= 8.6 && i < 13.4, onJ = j >= 8.6 && j < 13.4;
+    if (!onI && !onJ) return marble(i, j);
+    const edge = (onI && (i < 9.2 || i >= 12.8) && !(onJ && j >= 9.2 && j < 12.8)) || (onJ && (j < 9.2 || j >= 12.8) && !(onI && i >= 9.2 && i < 12.8));
+    return edge ? 'gT' : carpet(i, j);
+  });
   const frameDeco = (spans, fills) => (w, t) => {
     if (t < 1.4) return 'g_r';
     for (let n = 0; n < spans.length; n++) {
@@ -366,12 +382,8 @@ function house() {
   Rm.museum = pct(P(14, -8, 20));
 
   // 레드카펫 다리: 미술관 → 침실, 미술관 → 주방 (금색 기둥)
-  const redCarpet = (i0, j0, wi, dj) => {
-    box(i0, j0, -3, wi, dj, 3, 'q');
-    floor(i0, i0 + wi, j0, j0 + dj, carpet);
-  };
-  redCarpet(8, 14, 6, 16);
-  redCarpet(14, 8, 16, 6);
+  bridge(8, 14, 6, 16, true);
+  bridge(14, 8, 16, 6, true);
   [[8, 18], [13.4, 18], [8, 25], [13.4, 25]].forEach((q) => box(q[0], q[1], 0, 0.6, 0.6, 5, 'g'));
   [[18, 8], [18, 13.4], [25, 8], [25, 13.4]].forEach((q) => box(q[0], q[1], 0, 0.6, 0.6, 5, 'g'));
 

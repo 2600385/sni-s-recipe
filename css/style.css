@@ -651,13 +651,15 @@ select.field-input { appearance: auto; }
 .scene-nav .pill-btn b { margin-left: 4px; font-family: 'Noto Sans KR', sans-serif; font-size: 12px; }
 @keyframes jiggle { 0%, 100% { rotate: 0deg } 25% { rotate: -14deg } 75% { rotate: 14deg } }
 .lock-btn {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px 0 14px; border-radius: 23px; border: 2px solid #4A1E36;
-  background: #6B2F4E; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 16px; box-shadow: 0 4px 0 #4A1E36; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 14px; border-radius: 23px; border: 2px solid #C94F84;
+  background: #FF7FB0; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: 16px; box-shadow: 0 4px 0 #C94F84; cursor: pointer;
+  text-shadow: 0 1px 0 rgba(160, 40, 90, .35);
 }
-.lock-btn svg { width: 22px; height: 22px; padding: 3px; border-radius: 50%; background: #FFD24A; color: #6B2F4E; box-sizing: content-box; }
-.lock-btn:hover { background: #8A3D64; }
+.lock-btn svg { width: 20px; height: 20px; padding: 3px; border-radius: 50%; background: #FFFFFF; color: #E0558F; box-sizing: content-box; }
+.lock-btn:hover { background: #FF94BE; }
 .lock-btn:hover svg { animation: jiggle .4s ease; }
-.lock-btn:active { translate: 0 3px; box-shadow: 0 1px 0 #4A1E36; }
+.lock-btn:active { translate: 0 3px; box-shadow: 0 1px 0 #C94F84; }
+.scene-nav .pill-btn, .scene-nav .lock-btn { width: 172px; box-sizing: border-box; justify-content: center; }
 .mailbox-card {
   position: absolute; z-index: 2; right: 2.8%; bottom: 4.5%; width: min(340px, 34%); padding: 18px 20px; border-radius: 22px; background: #FFFFFF;
   border: 3px solid #6B2F4E; box-shadow: 6px 6px 0 #6B2F4E; display: flex; flex-direction: column; gap: 10px; text-align: left;
