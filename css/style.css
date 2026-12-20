@@ -618,8 +618,8 @@ select.field-input { appearance: auto; }
 
 /* ---------- 도트 장면: 정원(입장) · 레시피 하우스(홈) ---------- */
 .garden, .house { min-height: 100vh; padding: 20px; display: flex; align-items: center; justify-content: center; }
-.scene-wrap { position: relative; width: 100%; max-width: 1280px; }
-.scene { position: relative; width: 100%; aspect-ratio: 256 / 160; border-radius: 28px; overflow: hidden; box-shadow: 0 18px 44px rgba(61, 68, 80, .18); }
+.scene-wrap { position: relative; width: min(100%, 1280px, calc((100vh - 40px) * 312 / 192)); }
+.scene { position: relative; width: 100%; aspect-ratio: 312 / 192; border-radius: 28px; overflow: hidden; box-shadow: 0 18px 44px rgba(61, 68, 80, .18); }
 .garden-scene { background: linear-gradient(180deg, #A9DBFF 0%, #D8EEFF 45%, #FFE6F1 100%); }
 .house-scene { background: linear-gradient(180deg, #BFB4F5 0%, #DCCBFA 45%, #FFD9EC 100%); }
 .px-art { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -639,12 +639,12 @@ select.field-input { appearance: auto; }
 .px-room.below { transform: translate(-50%, 0); }
 .px-room.kitchen { background: #2F5E4E; } .px-room.pc { background: #3F3672; } .px-room.bedroom { background: #A23A6E; } .px-room.museum { background: #7E3350; }
 .px-plaque {
-  position: absolute; transform: translate(-50%, 0); display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 9px; border-radius: 6px;
+  position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 9px; border-radius: 6px;
   background: #FFF8E6; border: 2px solid #C08A26; box-shadow: 0 3px 0 #6B3F12; color: #3A2840; cursor: pointer; white-space: nowrap; font-family: inherit;
 }
 .px-plaque b { font-size: clamp(10px, .9vw, 13px); }
 .px-plaque span { font-size: clamp(9px, .78vw, 11px); color: #6B3F12; }
-.px-plaque:hover, .px-plaque:focus-visible { transform: translate(-50%, -3px); }
+.px-plaque:hover, .px-plaque:focus-visible { transform: translate(-50%, calc(-100% - 3px)); }
 .px-plaque.empty { background: rgba(255, 248, 230, .85); border-style: dashed; box-shadow: none; }
 .scene-nav { position: absolute; z-index: 2; right: 2%; top: 3.4%; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .scene-nav .pill-btn { border: 2px solid #6B2F4E; color: #6B2F4E; font-family: 'Jua', sans-serif; font-size: 15px; font-weight: 400; }

@@ -167,9 +167,9 @@ function renderEnter() {
 const boardTool = () => state.items.find((d) => d.section === 'tool' && /현황판/.test(d.title) && d.url);
 // 미술관 액자: 발표한 성공사례 (노트 제목으로 찾는다)
 const GALLERY = [
-  { id: 'g1', find: /청구 TIP/, title: '웰체크를 통한 일만사 청구 TIP', when: '2026.06 발표', where: '서울4사업부 경진대회' },
-  { id: 'g2', find: /검진기관/, title: '검진기관 활성화 성공사례', when: '2026.09 발표', where: '9월 학습과 소통' },
-  { id: 'g3', find: null, title: '세 번째 발표', when: '알려주시면 걸어요', where: '' }
+  { id: 'g1', find: /청구 TIP/, short: '6월 · 청구 TIP', title: '웰체크를 통한 일만사 청구 TIP', when: '2026.06 발표', where: '서울4사업부 경진대회' },
+  { id: 'g2', find: /검진기관/, short: '9월 · 검진기관', title: '검진기관 활성화 성공사례', when: '2026.09 발표', where: '9월 학습과 소통' },
+  { id: 'g3', find: null, short: '세 번째 발표', title: '세 번째 발표', when: '알려주시면 걸어요', where: '' }
 ];
 const artNote = (g) => (g.find ? state.items.find((d) => d.section === 'note' && g.find.test(d.title)) : null);
 
@@ -183,16 +183,17 @@ function renderHome() {
   const room = (q, text, cls, below) => `<span class="px-room ${cls}${below ? ' below' : ''}" style="left:${q.x}%;top:${q.y}%">${text}</span>`;
   const plaque = (g) => {
     const q = L[g.id], has = !!artNote(g);
-    return `<button type="button" class="px-plaque${has ? '' : ' empty'}" data-act="art" data-art="${g.id}" style="left:${q.x}%;top:${q.y}%"><b>${esc(g.title)}</b><span>${esc(g.when)}${g.where ? ' · ' + esc(g.where) : ''}</span></button>`;
+    const full = `${g.title} · ${g.when}${g.where ? ' · ' + g.where : ''}`;
+    return `<button type="button" class="px-plaque${has ? '' : ' empty'}" data-act="art" data-art="${g.id}" title="${esc(full)}" aria-label="${esc(full)}" style="left:${q.x}%;top:${q.y}%"><b>${esc(g.short)}</b></button>`;
   };
   app.innerHTML = `<section class="house"><div class="scene-wrap">
     <div class="scene-title"><h1>${NAME.full}</h1><p>가구를 누르면 바로 열려요</p></div>
     <div class="scene house-scene">
       ${h.svg}
       ${room(R.kitchen, '주방', 'kitchen')}
-      ${room(R.pc, 'PC방', 'pc')}
+      ${room(R.pc, 'PC방', 'pc', true)}
       ${room(R.bedroom, '침실', 'bedroom')}
-      ${room(R.museum, '미술관', 'museum', true)}
+      ${room(R.museum, '미술관', 'museum')}
       ${link(L.book, '#/notes', '레시피 노트')}
       ${link(L.tools, '#/pocket', '내가 만든 툴')}
       ${btn(L.board, 'board', '웰체크 현황판', boardTool() ? '' : 'soon')}
