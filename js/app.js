@@ -114,23 +114,28 @@ function topbar(back) {
   </header>`;
 }
 
-// ---------- 입장 ----------
+// ---------- 입장: 정원 ----------
+// 정원 그림 위에 이름표를 비율(%) 좌표로 얹는다
+const pxTag = (q, html, cls = '') => `<span class="px-tag ${cls}" style="left:${q.x}%;top:${q.y}%">${html}</span>`;
+
 function renderEnter() {
-  app.innerHTML = `<section class="enter">
-    <svg class="wand" aria-hidden="true" width="70" height="120" viewBox="0 0 120 220"><rect x="53" y="62" width="14" height="150" rx="7" fill="#FFFFFF" stroke="#3D4450" stroke-width="5"/><path d="M55 92l10-10M55 122l10-10M55 152l10-10M55 182l10-10" stroke="#8FD3F7" stroke-width="5" stroke-linecap="round"/><path d="M60 2l14 30 33 5-24 23 6 33-29-16-29 16 6-33-24-23 33-5z" fill="#FFC94D" stroke="#3D4450" stroke-width="5" stroke-linejoin="round"/></svg>
-    <div>
-      <div class="eyebrow">${NAME.eyebrow}</div>
-      <h1 class="sticker-title">${NAME.full}</h1>
+  const g = window.SNIPixel.garden();
+  const hint = db.isDemo ? (window.SNI_CONFIG && !window.SNI_CONFIG.demo ? '창고 연결 도구를 불러오지 못해 예시 모드로 열렸어요. 회사망에서 막혔을 수 있어요.' : '지금은 예시 모드라 아무 글자나 넣어도 열려요.') : '스니 전용 주방이에요. 오늘도 수고했어요!';
+  app.innerHTML = `<section class="enter garden"><div class="scene-wrap">
+    <div class="scene-title"><h1>${NAME.full}</h1><p>우편함에 비밀 레시피를 넣으면 문이 열려요</p></div>
+    <div class="scene garden-scene">
+      ${g.svg}
+      ${pxTag(g.labels.mail, '우편함')}
+      ${pxTag(g.labels.me, '스니', 'me')}
     </div>
-    <form class="enter-card" id="enter-form" novalidate>
-      ${bear(64, 'peek')}
-      <label for="recipe-code">비밀 레시피를 넣어주세요</label>
-      <input id="recipe-code" class="code-input" type="password" inputmode="numeric" autocomplete="current-password" required>
-      <button type="submit" class="primary-btn">레시피 열기</button>
-      <div class="error" id="enter-err" role="alert" hidden></div>
-      <div class="hint">${db.isDemo ? (window.SNI_CONFIG && !window.SNI_CONFIG.demo ? '창고 연결 도구를 불러오지 못해 예시 모드로 열렸어요. 회사망에서 막혔을 수 있어요.' : '지금은 예시 모드라 아무 글자나 넣어도 열려요.') : '스니 전용 주방이에요. 오늘도 수고했어요!'}</div>
-    </form>
-  </section>`;
+      <form class="mailbox-card" id="enter-form" novalidate>
+        <label for="recipe-code">비밀 레시피를 넣어주세요</label>
+        <input id="recipe-code" class="code-input" type="password" inputmode="numeric" autocomplete="current-password" required>
+        <button type="submit" class="primary-btn">문 열기</button>
+        <div class="error" id="enter-err" role="alert" hidden></div>
+        <div class="hint">${hint}</div>
+      </form>
+  </div></section>`;
   const form = document.getElementById('enter-form');
   const input = document.getElementById('recipe-code');
   const err = document.getElementById('enter-err');
@@ -157,35 +162,40 @@ function renderEnter() {
   });
 }
 
-// ---------- 홈 ----------
+// ---------- 홈: 레시피 하우스 ----------
+// 웰체크 현황판: 툴 주머니에 주소가 들어간 현황판 툴
+const boardTool = () => state.items.find((d) => d.section === 'tool' && /현황판/.test(d.title) && d.url);
+
 function renderHome() {
+  const h = window.SNIPixel.house();
   const tools = state.items.filter((d) => d.section === 'tool');
   const notes = state.items.filter((d) => d.section === 'note');
-  const mine = tools.filter((d) => d.mine).length;
-  const nReport = notes.filter((d) => d.tab === 'report').length;
-  const nPres = notes.filter((d) => d.tab === 'pres').length;
-  app.innerHTML = `<div class="wrap">
-    ${topbar(false)}
-    <section class="home-hero rise">
-      <h2>오늘은 어떤 걸 꺼내볼까요?</h2>
-      <p>재료는 툴 주머니에, 내가 쓴 기록은 레시피 노트에 담겨 있어요.</p>
-    </section>
-    <section class="pockets">
-      <a href="#/pocket" class="pocket rise r2">
-        <div class="top"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3E79B0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span><span class="tag">재료</span></div>
-        <div class="name">툴 주머니</div>
-        <p>업무 툴 · 자료 모음집</p>
-        <div class="bot"><div class="counts"><span>전체 ${tools.length}</span><span>스니's ${mine}</span></div><span class="go">열기 →</span></div>
-      </a>
-      <a href="#/notes" class="pocket notes rise r3">
-        <div class="top"><span class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#B0477A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2zM4 17a2 2 0 0 1 2-2h12"/></svg></span><span class="tag">기록</span>
-          <span class="lockkey" title="나만 보는 기록"><svg width="40" height="30" viewBox="0 0 40 30" fill="none" stroke="#B0477A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="13" width="16" height="13" rx="3" fill="#FFE6F0"/><path d="M7 13V9a4 4 0 0 1 8 0v4"/><circle cx="11" cy="19.5" r="1.6" fill="#B0477A" stroke="none"/><circle cx="29" cy="10" r="4.5" fill="#FFF3D6" stroke="#C9871E"/><path d="M29 14.5V26M29 21h3.5M29 24.5h2.5" stroke="#C9871E"/></svg></span></div>
-        <div class="name">레시피 노트</div>
-        <p>보고서 · 인수인계서 · 발표자료 등</p>
-        <div class="bot"><div class="counts"><span>보고서 ${nReport}</span><span>발표용 ${nPres}</span></div><span class="go">펼치기 →</span></div>
-      </a>
-    </section>
-  </div>`;
+  const L = h.labels, R = h.rooms;
+  const link = (q, href, text, sub) => `<a class="px-tag link" href="${href}" style="left:${q.x}%;top:${q.y}%">${text}${sub ? `<small>${sub}</small>` : ''}</a>`;
+  const btn = (q, act, text, cls = '') => `<button type="button" class="px-tag link ${cls}" data-act="${act}" style="left:${q.x}%;top:${q.y}%">${text}</button>`;
+  const room = (q, text, cls, below) => `<span class="px-room ${cls}${below ? ' below' : ''}" style="left:${q.x}%;top:${q.y}%">${text}</span>`;
+  app.innerHTML = `<section class="house"><div class="scene-wrap">
+    <div class="scene-title"><h1>${NAME.full}</h1><p>가구를 누르면 바로 열려요</p></div>
+    <div class="scene house-scene">
+      ${h.svg}
+      ${room(R.kitchen, '주방', 'kitchen')}
+      ${room(R.vault, '보물창고', 'vault')}
+      ${room(R.bedroom, '침실', 'bedroom')}
+      ${room(R.living, '거실', 'living', true)}
+      ${link(L.fridge, '#/notes', '레시피 냉장고')}
+      ${link(L.chest, '#/pocket', '보물상자')}
+      ${btn(L.monitor, 'board', '웰체크 현황판', boardTool() ? '' : 'soon')}
+      ${link(L.gallery, '#/notes', '성공사례')}
+      ${btn(L.wardrobe, 'soon', '곰 옷장', 'soon')}
+      ${btn(L.board, 'soon', '할 일', 'soon note')}
+      ${pxTag(L.me, '스니', 'me')}
+    </div>
+    <nav class="scene-nav" aria-label="바로가기">
+      <a class="pill-btn" href="#/notes">레시피 노트 <b>${notes.length}</b></a>
+      <a class="pill-btn" href="#/pocket">툴 주머니 <b>${tools.length}</b></a>
+      <button type="button" class="pill-btn" data-act="signout">${LOCK}레시피 덮기</button>
+    </nav>
+  </div></section>`;
 }
 
 // ---------- 툴 주머니 ----------
@@ -784,6 +794,12 @@ document.addEventListener('click', async (e) => {
       db.lockSecret();
       if (state.secretView) { state.secretView = false; state.picked = null; }
       route();
+    } else if (act === 'board') {
+      const b = boardTool();
+      if (b) window.open(b.url, '_blank', 'noopener');
+      else toast('툴 주머니의 현황판에 주소를 넣으면 열려요');
+    } else if (act === 'soon') {
+      toast('곧 열릴 방이에요');
     } else if (act === 'signout') {
       await db.signOut();
       Object.assign(state, { noteCode: '', unsealed: {}, items: [], secret: null, secretPw: '', purpose: '', ftype: '', use: '', pq: '', secretView: false, picked: null });
