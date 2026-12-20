@@ -27,11 +27,14 @@ const GARDEN_COLORS = Object.assign({}, COMMON, {
 const HOUSE_COLORS = Object.assign({}, COMMON, {
   fA: '#E8B98A', fB: '#DDA978', hA: '#FFFFFF', hB: '#D9F3E8', cA: '#FFE3EE', cB: '#FFD3E5', v_l: '#C9B8F5',
   q_t: '#FF9E9E', q_r: '#FF8080', q_l: '#E86464', q_o: '#6B2232', q_ol: '#C04A5A',
-  n_t: '#9BE08A', n_r: '#6FCB66', n_l: '#58B552', n_o: '#2C5E2A', n_ol: '#4F9E48', star: '#FFFFFF'
+  n_t: '#9BE08A', n_r: '#6FCB66', n_l: '#58B552', n_o: '#2C5E2A', n_ol: '#4F9E48', star: '#FFFFFF',
+  u_t: '#6A5FA8', u_r: '#4E4487', u_l: '#3F3672', u_o: '#1C1640', u_ol: '#352C66',
+  z_t: '#B5577C', z_r: '#96405F', z_l: '#7E3350', z_o: '#2E0F1E', z_ol: '#5A2240', g_r2: '#F2BA2E',
+  dA: '#4A4080', dB: '#3E3570', rcA: '#D94468', rcB: '#C23458', ne1: '#FF5FA8', ne2: '#5FE0FF'
 });
 
 const W = 256, H = 160;
-const FLAT = { m: 1, k: 1, y: 1, v: 1, b: 1, q: 1, n: 1, c: 1 };
+const FLAT = { m: 1, k: 1, y: 1, v: 1, b: 1, q: 1, n: 1, c: 1, u: 1, z: 1 };
 const inPoly = (px, py, poly) => {
   let c = false;
   for (let a = 0, b = poly.length - 1; a < poly.length; b = a++) {
@@ -279,6 +282,7 @@ function garden() {
 }
 
 // ---------- ② 레시피 하우스: 둥둥 뜬 방 네 개 ----------
+// 주방(레시피 노트) · PC방(내가 만든 툴) · 침실(곰 옷장) · 미술관(성공사례)
 function house() {
   const c = canvas(128, 36);
   const { P, box, disc, floor, stamp } = c;
@@ -317,19 +321,38 @@ function house() {
     floor(i0, i0 + wi, j0, j0 + dj, (i, j) => ((wi > dj ? Math.floor(i) : Math.floor(j)) % 2 === 0 ? 'fA' : 'fB'));
   };
   const wood = (i, j) => (Math.floor((i - j) / 3) % 2 === 0 ? 'fA' : 'fB');
+  // 모니터 화면(왼쪽 앞면): 막대 그래프 + 반짝임
+  const screen = (bars) => (f, u, t) => {
+    if (f !== 3) return null;
+    if (u >= 0.5 && u <= 3.5 && t >= 1 && t <= 4.8) {
+      if (u < 1.2 && t < 2.2) return 'gl';
+      if (u >= 1.3 && u < 1.8 && t > 2.8) return bars[0];
+      if (u >= 2.1 && u < 2.6 && t > 2) return bars[1];
+      if (u >= 2.9 && u < 3.4 && t > 3.4) return bars[2];
+      return 's_r';
+    }
+    return null;
+  };
 
   [[P(0, 22, -12), 9], [P(-4, 18, -14), 6], [P(22, 0, -12), 8], [P(52, 30, -12), 8], [P(56, 26, -16), 6], [P(30, 52, -12), 9], [P(26, 56, -16), 6], [P(52, 52, -12), 10], [P(46, 56, -16), 7], [P(56, 46, -16), 7]].forEach((q) => disc(q[0], q[1], 'c'));
   let star = '';
   [[20, 14], [44, 34], [230, 18], [212, 40], [14, 96], [244, 104], [64, 8], [188, 6], [100, 140], [160, 146]].forEach((s) => { star += 'M' + s[0] + ' ' + s[1] + 'h1v1h-1zM' + (s[0] - 1) + ' ' + (s[1] + 1) + 'h3v1h-3zM' + s[0] + ' ' + (s[1] + 2) + 'h1v1h-1z'; });
 
-  // 주방: 곰 냉장고 = 레시피 노트
+  // 주방: 받침대 위 레시피북 = 레시피 노트 (보고서 · 발표자료)
   room(0, 0, 22, 'v', (i, j) => ((Math.floor(i / 2) + Math.floor(j / 2)) % 2 === 0 ? 'hA' : 'hB'));
   wallJ(0, 22, 0, 26, 'm', null, (iw, t) => {
-    if (iw >= 11 && iw <= 18 && t >= 6 && t <= 15) return (iw < 11.8 || iw > 17.2 || t < 7 || t > 14 || Math.abs(iw - 14.5) < 0.4) ? 'w_t' : 'k_t';
+    if (iw >= 3 && iw <= 9 && t >= 6 && t <= 14) return (iw < 3.8 || iw > 8.2 || t < 7 || t > 13 || Math.abs(iw - 6) < 0.4) ? 'w_t' : 'k_t';
     return null;
   });
   wallI(0, 22, 0, 26, 'm');
   box(-1, -1, 0, 1, 1, 26, 'm');
+  // 보고서 바인더 선반
+  box(12, 0, 0, 9, 2.5, 16, 'b', (f, u, t) => {
+    if (f !== 3) return null;
+    if ((t >= 5 && t < 6) || (t >= 10.5 && t < 11.5)) return '.t';
+    if (t > 1 && t < 15.5 && u > 0.4 && u < 8.6) return ['c2', 'mg1', 'c3', 'mg2', 'fl4'][Math.floor(u * 1.4) % 5];
+    return null;
+  });
   const fr = box(1, 3, 0, 4, 7, 30, 'w', (f, s, t) => {
     if (f !== 2) return null;
     if (t > 28) return '.rb';
@@ -337,55 +360,55 @@ function house() {
     if (s >= 5.6 && s < 6.2 && ((t >= 3 && t < 9) || (t >= 14 && t < 23))) return (t < 4 || (t >= 14 && t < 15)) ? 'gl' : 'kn';
     if (s >= 2 && s < 3 && t >= 15 && t < 16) return 'mg1';
     if (s >= 3.4 && s < 4.2 && t >= 18 && t < 19) return 'mg2';
-    if (s >= 1.6 && s < 2.4 && t >= 21 && t < 22) return 'mg3';
     return null;
   });
   bearOn(fr);
-  heartAt([fr.F[0] + 7, fr.F[1] - 3.5 + 6]);
-  L.fridge = pct(P(3, 7, 38));
-  box(1, 11, 0, 4, 9, 11, 'w', (f, s, t) => {
-    if (f !== 2) return null;
-    for (const pn of [[1, 4], [5, 8]]) if (s >= pn[0] && s <= pn[1] && t >= 2 && t <= 9) {
-      if (Math.abs(s - (pn[0] + pn[1]) / 2) < 0.6 && t >= 3 && t < 4) return 'kn';
-      return (t < 3 || s < pn[0] + 0.6) ? '.rb' : (t > 8 || s > pn[1] - 0.6 ? '.ph' : '.rp');
-    }
-    return null;
-  });
+  box(1, 11, 0, 4, 9, 11, 'w');
   box(1, 11, 11, 4, 9, 2, 'p');
-  box(11, 11, 0, 5, 5, 8, 'w');
-  stamp(['.C.', 'PPP', 'WWW'], P(13.5, 13.5, 12)[0] - 1, P(13.5, 13.5, 12)[1] - 1, { C: 'hd', P: 'nt2', W: 'gl' });
+  box(11.5, 11.5, 0, 3, 3, 9, 'b');
+  box(10, 10, 9, 6, 5, 1, 'p');
+  const book = box(10.3, 10.3, 10, 5.4, 4.4, 1, 'w', (f, a, t, x, y) => {
+    if (f !== 1) return null;
+    const di = (x + 0.5 - 128) / 2, sm = y + 0.5 - 36;
+    const i = (di + sm) / 2, j = (sm - di) / 2;
+    if (Math.abs(i - 13) < 0.35) return 'p_rs';
+    return Math.floor(j * 2) % 2 === 0 ? 'w_t' : 'w_l';
+  });
+  heartAt([book.R[0] - 4, book.R[1] + 2]);
+  stamp(['XX.XX', 'XXOXX', 'XX.XX'], (book.Bk[0] + book.F[0]) / 2 - 2, book.Bk[1] - 2, { X: 'rib', O: 'ribk' });
+  L.book = pct(P(13, 12.5, 18));
   Rm.kitchen = pct(P(22, 0, 32));
 
   bridge(8, 22, 6, 8);
   bridge(22, 8, 8, 6);
 
-  // 보물창고: 보물상자 = 툴 주머니
-  room(30, 0, 22, 'v', wood);
-  wallJ(30, 52, 0, 22, 'y');
-  wallI(0, 22, 30, 22, 'y', [[8, 14]]);
-  box(29, -1, 0, 1, 1, 22, 'y');
-  box(46, 2, 0, 4, 4, 5, 'b');
-  box(46, 2, 5, 4, 4, 4, 'b');
-  box(33, 15, 0, 4, 4, 5, 'b');
-  const chest = box(40, 8, 0, 6, 8, 7, 'g', (f, s) => (f === 2 && ((s >= 1.6 && s < 2.4) || (s >= 5.6 && s < 6.4)) ? '.rb' : null));
-  const lid = box(40, 8, 7, 6, 8, 3, 'p');
-  heartAt([chest.F[0] + 8, chest.F[1] - 4 + 2]);
-  stamp(['G'], (lid.Bk[0] + lid.F[0]) / 2, (lid.Bk[1] + lid.F[1]) / 2, { G: 'gem' });
-  stamp(['G'], (lid.Bk[0] + lid.F[0]) / 2 - 6, (lid.Bk[1] + lid.F[1]) / 2 + 2, { G: 'gem' });
-  const cp = P(43, 12, 18);
-  stamp(SPARK, cp[0] - 12, cp[1] - 2, { G: 'gl' });
-  stamp(SPARK, cp[0] + 10, cp[1] - 6, { G: 'gl' });
-  stamp(SPARK, cp[0] - 1, cp[1] - 10, { G: 'gl' });
-  L.chest = pct(P(43, 12, 18));
-  Rm.vault = pct(P(52, 0, 30));
+  // PC방: 내가 만든 툴 (웰체크 현황판 포함)
+  room(30, 0, 22, 'v', (i, j) => ((Math.floor(i / 2) + Math.floor(j / 2)) % 2 === 0 ? 'dA' : 'dB'));
+  const neon = (t) => (t >= 2 && t < 3 ? 'ne2' : (t >= 4 && t < 4.6 ? 'ne1' : null));
+  wallJ(30, 52, 0, 22, 'u', null, (iw, t) => neon(t));
+  wallI(0, 22, 30, 22, 'u', [[8, 14]], (jw, t) => neon(t));
+  box(29, -1, 0, 1, 1, 22, 'u');
+  const PCS = ['XXX..XXX', 'X..X.X..', 'XXX..X..', 'X....X..', 'X.....XX'];
+  const sg = P(42, 0, 17);
+  stamp(PCS, sg[0] - 4, sg[1] - 2, { X: 'ne1' });
+  const pcs = [];
+  const pcRow = (j, list) => list.forEach((i0, k) => {
+    box(i0, j, 0, 6, 3, 8, 'w');
+    pcs.push(box(i0 + 1, j + 0.3, 8, 4, 1.2, 6, 'u', screen(k === 0 && j < 5 ? ['c1', 'c1', 'c1'] : ['c1', 'c2', 'c3'])));
+    box(i0 + 2.2, j + 4.6, 0, 0.8, 0.8, 4, 'g');
+    box(i0 + 1.2, j + 3.8, 4, 3, 2.6, 1.5, 'p');
+    box(i0 + 1.2, j + 6.2, 5.5, 3, 0.7, 6, 'p');
+  });
+  pcRow(1, [32, 39, 46]);
+  pcRow(11, [36, 43]);
+  L.board = pct(P(34, 1.5, 22));
+  L.tools = pct(P(42, 12, 22));
+  Rm.pc = pct(P(52, 0, 30));
 
-  // 침실: 곰 옷장
+  // 침실: 곰 옷장 · 할 일 게시판
   room(0, 30, 22, 'v', (i, j) => ((Math.floor(i / 2) + Math.floor(j / 2)) % 2 === 0 ? 'cA' : 'cB'));
   wallJ(0, 22, 30, 22, 'p', [[8, 14]]);
-  wallI(30, 52, 0, 22, 'p', null, (jw, t) => {
-    if (jw >= 44 && jw <= 49 && t >= 5 && t <= 12) return (jw < 44.8 || jw > 48.2 || t < 6 || t > 11) ? 'g_r' : 'w_t';
-    return null;
-  });
+  wallI(30, 52, 0, 22, 'p');
   box(-1, 29, 0, 1, 1, 22, 'p');
   heartAt(P(0, 46.5, 22 - 8.5));
   const wd = box(1, 32, 0, 4, 9, 32, 'p', (f, s, t) => {
@@ -406,6 +429,17 @@ function house() {
   heartAt([wd.F[0] + 4.7, wd.F[1] - 2.3 + 7]);
   heartAt([wd.F[0] + 13.3, wd.F[1] - 6.7 + 7]);
   L.wardrobe = pct(P(3, 36.5, 40));
+  box(15, 31, 0, 1, 5, 13, 'b', (f, s, t) => {
+    if (f !== 2) return null;
+    if (s > 0.6 && s < 4.4 && t > 1 && t < 8) {
+      if (s >= 0.9 && s < 2.2 && t >= 1.8 && t < 4.4) return 'nt1';
+      if (s >= 2.6 && s < 4 && t >= 2.4 && t < 5) return 'nt2';
+      if (s >= 1.4 && s < 3.2 && t >= 5.2 && t < 7.6) return 'nt3';
+      return 'b_t';
+    }
+    return null;
+  });
+  L.todo = pct(P(15.5, 33.5, 15));
   box(10, 41, 0, 9, 10, 5, 'p');
   box(10.5, 41.5, 5, 8, 9, 2, 'w');
   box(11, 42, 7, 7, 2, 2, 'w');
@@ -416,63 +450,34 @@ function house() {
   bridge(22, 38, 8, 6);
   bridge(38, 22, 6, 8);
 
-  // 거실: 곰귀 모니터(현황판) · 성공사례 액자 · 할 일 게시판 · 스니
-  room(30, 30, 22, 'v', wood);
-  wallJ(30, 52, 30, 18, 'k', [[38, 44]]);
-  wallI(30, 52, 30, 18, 'k', [[38, 44]], (jw, t) => {
-    for (const f2 of [[31.5, 36], [46, 50.5]]) if (jw >= f2[0] && jw <= f2[1] && t >= 3 && t <= 10) return (jw < f2[0] + 0.8 || jw > f2[1] - 0.8 || t < 4 || t > 9) ? 'g_r' : 'w_t';
-    return null;
-  });
-  box(29, 29, 0, 1, 1, 18, 'k');
-  heartAt(P(30, 33.75, 18 - 6.5));
-  heartAt(P(30, 48.25, 18 - 6.5));
-  L.gallery = pct(P(30, 41, 22));
-  box(44, 31, 0, 7, 3, 8, 'p', (f, u, t) => {
-    if (f !== 3) return null;
-    if (t >= 1.5 && t <= 6.5 && u >= 0.6 && u <= 6.4) {
-      if (Math.abs(u - 3.5) < 0.6 && t >= 3.5 && t < 4.5) return 'kn';
-      return (t < 2.5 || u < 1.2) ? '.rb' : (t > 5.5 || u > 5.8 ? '.ph' : '.rp');
+  // 미술관: 성공사례 액자 세 개 (g1 · g2: 왼쪽 벽, g3: 오른쪽 벽)
+  room(30, 30, 22, 'v', (i, j) => (i >= 39 && i < 43 ? (Math.floor(j / 2) % 2 === 0 ? 'rcA' : 'rcB') : wood(i, j)));
+  const frameDeco = (spans, fills) => (w, t) => {
+    if (t < 1.4) return 'g_r';
+    for (let n = 0; n < spans.length; n++) {
+      const fs = spans[n];
+      if (w >= fs[0] && w <= fs[1] && t >= 3 && t <= 12) {
+        if (w < fs[0] + 0.8 || w > fs[1] - 0.8 || t < 4 || t > 11) return (Math.floor(t) % 2 ? 'g_r' : 'g_r2');
+        if (w < fs[0] + 1.4 || w > fs[1] - 1.4 || t < 4.8 || t > 10.2) return 'w_t';
+        return t < 6 ? fills[n][0] : (t > 9 && Math.floor(w * 2) % 2 === 0 ? fills[n][1] : 'w_r');
+      }
     }
     return null;
-  });
-  const mon = box(45.5, 31.3, 8, 4, 1.5, 7, 'w', (f, u, t) => {
-    if (f !== 3) return null;
-    if (u >= 0.5 && u <= 3.5 && t >= 1 && t <= 5.5) {
-      if (u < 1.2 && t < 2.4) return 'gl';
-      if (u >= 1.3 && u < 1.8 && t > 3) return 'c1';
-      if (u >= 2.1 && u < 2.6 && t > 2) return 'c2';
-      if (u >= 2.9 && u < 3.4 && t > 3.8) return 'c3';
-      return 's_r';
-    }
-    return null;
-  });
-  [0.2, 0.8].forEach((r) => {
-    const ex = mon.Bk[0] + (mon.R[0] - mon.Bk[0]) * r, ey = mon.Bk[1] + (mon.R[1] - mon.Bk[1]) * r;
-    stamp(['.KK.', 'KPPK', 'KIPK'], ex - 2, ey - 3, { K: 'bK', P: 'bP', I: 'bI' });
-  });
-  L.monitor = pct(P(47.5, 32, 22));
-  box(46, 37, 0, 1, 1, 4, 'g');
-  box(45, 36, 4, 3, 3, 2, 'w');
-  box(45, 38.6, 6, 3, 0.8, 5, 'w');
-  box(33, 44, 0, 1, 5, 13, 'b', (f, s, t) => {
-    if (f !== 2) return null;
-    if (s > 0.6 && s < 4.4 && t > 1 && t < 8) {
-      if (s >= 0.9 && s < 2.2 && t >= 1.8 && t < 4.4) return 'nt1';
-      if (s >= 2.6 && s < 4 && t >= 2.4 && t < 5) return 'nt2';
-      if (s >= 1.4 && s < 3.2 && t >= 5.2 && t < 7.6) return 'nt3';
-      return 'b_t';
-    }
-    return null;
-  });
-  L.board = pct(P(33.5, 46.5, 15));
-  box(48, 47, 0, 2, 2, 4, 'q');
-  stamp(['.NN.', 'NNNN', 'NNNN', '.NN.'], P(49, 48, 8)[0] - 2, P(49, 48, 8)[1] - 2, { N: 'n_r' });
-  const me = P(42, 43, 0);
+  };
+  wallJ(30, 52, 30, 18, 'z', [[38, 44]], frameDeco([[45, 51]], [['fl4', 'c3']]));
+  wallI(30, 52, 30, 18, 'z', [[38, 44]], frameDeco([[31, 37], [45, 51]], [['p_rs', 'c1'], ['k_o', 'c2']]));
+  box(29, 29, 0, 1, 1, 18, 'z');
+  L.g1 = pct(P(30.5, 34, 5));
+  L.g2 = pct(P(30.5, 48, 5));
+  L.g3 = pct(P(48, 30.5, 5));
+  [[36, 38], [36, 46], [46, 38], [46, 46]].forEach((q) => { box(q[0], q[1], 0, 0.8, 0.8, 6, 'g'); });
+  box(44, 44, 0, 6, 2, 3, 'p');
+  const me = P(41, 42, 0);
   stamp(AV, me[0] - 5, me[1] - 15, AVMAP);
   L.me = pct([me[0], me[1] - 16]);
-  Rm.living = pct(P(52, 52, -10));
+  Rm.museum = pct(P(52, 52, -10));
 
-  return { svg: c.render(HOUSE_COLORS, { star: star }, '도트로 그린 업무 레시피 하우스. 주방, 보물창고, 침실, 거실 네 방이 공중에 떠 있고 나무 다리로 이어져 있어요'), labels: L, rooms: Rm };
+  return { svg: c.render(HOUSE_COLORS, { star: star }, '도트로 그린 업무 레시피 하우스. 주방, PC방, 침실, 미술관 네 방이 공중에 떠 있고 나무 다리로 이어져 있어요'), labels: L, rooms: Rm };
 }
 
 // 한 번 그린 장면은 다시 계산하지 않는다

@@ -637,7 +637,15 @@ select.field-input { appearance: auto; }
 .px-tag.note { background: #FFF6A6; }
 .px-room { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; padding: 3px 14px; border-radius: 14px; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: clamp(12px, 1.4vw, 18px); pointer-events: none; }
 .px-room.below { transform: translate(-50%, 0); }
-.px-room.kitchen { background: #2F5E4E; } .px-room.vault { background: #8A6A12; } .px-room.bedroom { background: #A23A6E; } .px-room.living { background: #2F4F7A; }
+.px-room.kitchen { background: #2F5E4E; } .px-room.pc { background: #3F3672; } .px-room.bedroom { background: #A23A6E; } .px-room.museum { background: #7E3350; }
+.px-plaque {
+  position: absolute; transform: translate(-50%, 0); display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 9px; border-radius: 6px;
+  background: #FFF8E6; border: 2px solid #C08A26; box-shadow: 0 3px 0 #6B3F12; color: #3A2840; cursor: pointer; white-space: nowrap; font-family: inherit;
+}
+.px-plaque b { font-size: clamp(10px, .9vw, 13px); }
+.px-plaque span { font-size: clamp(9px, .78vw, 11px); color: #6B3F12; }
+.px-plaque:hover, .px-plaque:focus-visible { transform: translate(-50%, -3px); }
+.px-plaque.empty { background: rgba(255, 248, 230, .85); border-style: dashed; box-shadow: none; }
 .scene-nav { position: absolute; z-index: 2; right: 2%; top: 3.4%; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
 .scene-nav .pill-btn { border: 2px solid #6B2F4E; color: #6B2F4E; font-family: 'Jua', sans-serif; font-size: 15px; font-weight: 400; }
 .scene-nav .pill-btn b { margin-left: 4px; font-family: 'Noto Sans KR', sans-serif; font-size: 12px; }
@@ -658,5 +666,6 @@ select.field-input { appearance: auto; }
   .scene-title, .scene-nav, .mailbox-card { position: static; width: auto; }
   .scene-nav { flex-direction: row; flex-wrap: wrap; justify-content: center; }
   .px-room, .px-tag.me { display: none; }
+  .px-plaque { padding: 1px 4px; } .px-plaque span { display: none; } .px-plaque b { font-size: 9px; }
   .px-tag { padding: 0 5px; border-width: 1.5px; font-size: 10px; }
 }

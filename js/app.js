@@ -165,30 +165,40 @@ function renderEnter() {
 // ---------- 홈: 레시피 하우스 ----------
 // 웰체크 현황판: 툴 주머니에 주소가 들어간 현황판 툴
 const boardTool = () => state.items.find((d) => d.section === 'tool' && /현황판/.test(d.title) && d.url);
+// 미술관 액자: 발표한 성공사례 (노트 제목으로 찾는다)
+const GALLERY = [
+  { id: 'g1', find: /청구 TIP/, title: '웰체크를 통한 일만사 청구 TIP', when: '2026.06 발표', where: '서울4사업부 경진대회' },
+  { id: 'g2', find: /검진기관/, title: '검진기관 활성화 성공사례', when: '2026.09 발표', where: '9월 학습과 소통' },
+  { id: 'g3', find: null, title: '세 번째 발표', when: '알려주시면 걸어요', where: '' }
+];
+const artNote = (g) => (g.find ? state.items.find((d) => d.section === 'note' && g.find.test(d.title)) : null);
 
 function renderHome() {
   const h = window.SNIPixel.house();
   const tools = state.items.filter((d) => d.section === 'tool');
   const notes = state.items.filter((d) => d.section === 'note');
   const L = h.labels, R = h.rooms;
-  const link = (q, href, text, sub) => `<a class="px-tag link" href="${href}" style="left:${q.x}%;top:${q.y}%">${text}${sub ? `<small>${sub}</small>` : ''}</a>`;
-  const btn = (q, act, text, cls = '') => `<button type="button" class="px-tag link ${cls}" data-act="${act}" style="left:${q.x}%;top:${q.y}%">${text}</button>`;
+  const link = (q, href, text) => `<a class="px-tag link" href="${href}" style="left:${q.x}%;top:${q.y}%">${text}</a>`;
+  const btn = (q, act, text, cls = '', extra = '') => `<button type="button" class="px-tag link ${cls}" data-act="${act}" ${extra} style="left:${q.x}%;top:${q.y}%">${text}</button>`;
   const room = (q, text, cls, below) => `<span class="px-room ${cls}${below ? ' below' : ''}" style="left:${q.x}%;top:${q.y}%">${text}</span>`;
+  const plaque = (g) => {
+    const q = L[g.id], has = !!artNote(g);
+    return `<button type="button" class="px-plaque${has ? '' : ' empty'}" data-act="art" data-art="${g.id}" style="left:${q.x}%;top:${q.y}%"><b>${esc(g.title)}</b><span>${esc(g.when)}${g.where ? ' · ' + esc(g.where) : ''}</span></button>`;
+  };
   app.innerHTML = `<section class="house"><div class="scene-wrap">
     <div class="scene-title"><h1>${NAME.full}</h1><p>가구를 누르면 바로 열려요</p></div>
     <div class="scene house-scene">
       ${h.svg}
       ${room(R.kitchen, '주방', 'kitchen')}
-      ${room(R.vault, '보물창고', 'vault')}
+      ${room(R.pc, 'PC방', 'pc')}
       ${room(R.bedroom, '침실', 'bedroom')}
-      ${room(R.living, '거실', 'living', true)}
-      ${link(L.fridge, '#/notes', '레시피 냉장고')}
-      ${link(L.chest, '#/pocket', '보물상자')}
-      ${btn(L.monitor, 'board', '웰체크 현황판', boardTool() ? '' : 'soon')}
-      ${link(L.gallery, '#/notes', '성공사례')}
+      ${room(R.museum, '미술관', 'museum', true)}
+      ${link(L.book, '#/notes', '레시피 노트')}
+      ${link(L.tools, '#/pocket', '내가 만든 툴')}
+      ${btn(L.board, 'board', '웰체크 현황판', boardTool() ? '' : 'soon')}
       ${btn(L.wardrobe, 'soon', '곰 옷장', 'soon')}
-      ${btn(L.board, 'soon', '할 일', 'soon note')}
-      ${pxTag(L.me, '스니', 'me')}
+      ${btn(L.todo, 'soon', '할 일', 'soon note')}
+      ${GALLERY.map(plaque).join('')}
     </div>
     <nav class="scene-nav" aria-label="바로가기">
       <a class="pill-btn" href="#/notes">레시피 노트 <b>${notes.length}</b></a>
@@ -798,6 +808,12 @@ document.addEventListener('click', async (e) => {
       const b = boardTool();
       if (b) window.open(b.url, '_blank', 'noopener');
       else toast('툴 주머니의 현황판에 주소를 넣으면 열려요');
+    } else if (act === 'art') {
+      const g = GALLERY.find((x) => x.id === t.dataset.art);
+      const d = g && artNote(g);
+      if (d && d.url) window.open(d.url, '_blank', 'noopener');
+      else if (d) go('notes');
+      else toast('세 번째 발표자료를 알려주시면 걸어둘게요');
     } else if (act === 'soon') {
       toast('곧 열릴 방이에요');
     } else if (act === 'signout') {
