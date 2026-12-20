@@ -202,9 +202,9 @@ function renderHome() {
       ${GALLERY.map(plaque).join('')}
     </div>
     <nav class="scene-nav" aria-label="바로가기">
+      <button type="button" class="lock-btn" data-act="signout" title="다시 열려면 비밀 레시피를 넣어야 해요">${LOCK}레시피 잠그기</button>
       <a class="pill-btn" href="#/notes">레시피 노트 <b>${notes.length}</b></a>
       <a class="pill-btn" href="#/pocket">툴 주머니 <b>${tools.length}</b></a>
-      <button type="button" class="pill-btn" data-act="signout">${LOCK}레시피 덮기</button>
     </nav>
   </div></section>`;
 }
@@ -821,6 +821,7 @@ document.addEventListener('click', async (e) => {
       await db.signOut();
       Object.assign(state, { noteCode: '', unsealed: {}, items: [], secret: null, secretPw: '', purpose: '', ftype: '', use: '', pq: '', secretView: false, picked: null });
       go('enter');
+      toast('레시피를 잠갔어요');
     }
   }
 });
