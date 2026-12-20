@@ -96,7 +96,7 @@ const routes = { enter: renderEnter, home: renderHome, pocket: renderPocket, not
 const GATES = {
   notes: { eyebrow: "SNI'S WORK RECIPE", title: '스니의 업무 레시피', btn: '레시피 열기', hint: '보고서와 발표자료가 들어 있어요.' },
   pocket: { eyebrow: "SNI'S TOOL BOX", title: '스니의 업무 툴 보관함', btn: '보관함 열기', hint: '내가 만든 툴이 들어 있어요.' },
-  museum: { eyebrow: "SNI'S CASE GALLERY", title: '스니의 사례 진열', btn: '진열장 열기', hint: '발표한 성공사례가 걸려 있어요.' }
+  museum: { eyebrow: "SNI'S CASE GALLERY", title: '스니의 사례 미술관', btn: '미술관 열기', hint: '발표한 성공사례가 걸려 있어요.' }
 };
 
 async function route() {
@@ -202,7 +202,7 @@ function renderGate(name) {
     try {
       await db.verifyCode(input.value.trim());
       state.gate[name] = true;
-      if (name === 'museum') { go('home'); toast('진열장이 열렸어요. 액자를 눌러보세요'); }
+      if (name === 'museum') { go('home'); toast('미술관이 열렸어요. 액자를 눌러보세요'); }
       else route();
     } catch (ex) {
       err.textContent = ex.message || '레시피가 맞지 않아요.';
