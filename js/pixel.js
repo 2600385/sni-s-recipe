@@ -28,9 +28,9 @@ const HOUSE_COLORS = Object.assign({}, COMMON, {
   fA: '#E8B98A', fB: '#DDA978', hA: '#FFFFFF', hB: '#D9F3E8', cA: '#FFE3EE', cB: '#FFD3E5', v_l: '#C9B8F5',
   q_t: '#FF9E9E', q_r: '#FF8080', q_l: '#E86464', q_o: '#6B2232', q_ol: '#C04A5A',
   n_t: '#9BE08A', n_r: '#6FCB66', n_l: '#58B552', n_o: '#2C5E2A', n_ol: '#4F9E48', star: '#FFFFFF',
-  u_t: '#6A5FA8', u_r: '#4E4487', u_l: '#3F3672', u_o: '#1C1640', u_ol: '#352C66',
+  u_t: '#EAF6FF', u_r: '#C4E4FD', u_l: '#AAD5F8', u_o: '#2F5B8A', u_ol: '#7FB3E6',
   z_t: '#B5577C', z_r: '#96405F', z_l: '#7E3350', z_o: '#2E0F1E', z_ol: '#5A2240', g_r2: '#F2BA2E',
-  dA: '#4A4080', dB: '#3E3570', rcA: '#D94468', rcB: '#C23458', ne1: '#FF5FA8', ne2: '#5FE0FF'
+  dA: '#DDF0FF', dB: '#C6E3FC', rcA: '#D94468', rcB: '#C23458', ne1: '#FF5FA8', ne2: '#7FA8F0'
 });
 
 const W = 256, H = 160;

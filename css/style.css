@@ -637,7 +637,7 @@ select.field-input { appearance: auto; }
 .px-tag.note { background: #FFF6A6; }
 .px-room { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; padding: 3px 14px; border-radius: 14px; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: clamp(12px, 1.4vw, 18px); pointer-events: none; }
 .px-room.below { transform: translate(-50%, 0); }
-.px-room.kitchen { background: #2F5E4E; } .px-room.pc { background: #3F3672; } .px-room.bedroom { background: #A23A6E; } .px-room.museum { background: #7E3350; }
+.px-room.kitchen { background: #2F5E4E; } .px-room.pc { background: #3E79B0; } .px-room.bedroom { background: #A23A6E; } .px-room.museum { background: #7E3350; }
 .px-plaque {
   position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 9px; border-radius: 6px;
   background: #FFF8E6; border: 2px solid #C08A26; box-shadow: 0 3px 0 #6B3F12; color: #3A2840; cursor: pointer; white-space: nowrap; font-family: inherit;
