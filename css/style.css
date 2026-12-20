@@ -706,3 +706,7 @@ select.field-input { appearance: auto; }
 .plane-fly { position: fixed; left: 12vw; bottom: 12vh; z-index: 60; color: #3E79B0; animation: fly 1.3s cubic-bezier(.4, 0, .6, 1) forwards; pointer-events: none; }
 .plane-fly svg { width: 48px; height: 48px; }
 @media (max-width: 760px) { .memo-zone { position: static; width: auto; } }
+
+/* ---------- 이중잠금 문 ---------- */
+.gate { position: relative; }
+.gate-back { position: absolute; left: 20px; top: 20px; }

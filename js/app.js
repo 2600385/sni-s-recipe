@@ -24,7 +24,8 @@ const state = {
   noteTab: 'all',
   noteSub: 'all',
   noteQ: '',
-  secretPw: ''
+  secretPw: '',
+  gate: {} // 이중잠금: 한 번 열면 레시피를 잠글 때까지 열린 채로
 };
 
 // ---------- 공통 ----------
@@ -90,13 +91,20 @@ async function reload() {
 
 // ---------- 라우팅 ----------
 // 나만 쓰는 공간이라 시크릿 서랍은 화면에서 뺐다 (창고 기능은 남아 있음)
-const routes = { enter: renderEnter, home: renderHome, pocket: renderPocket, notes: renderNotes };
+const routes = { enter: renderEnter, home: renderHome, pocket: renderPocket, notes: renderNotes, museum: () => go('home') };
+// 이중잠금 문: 하우스 안에서 한 번 더 비밀 레시피를 넣는다
+const GATES = {
+  notes: { eyebrow: "SNI'S WORK RECIPE", title: '스니의 업무 레시피', btn: '레시피 열기', hint: '보고서와 발표자료가 들어 있어요.' },
+  pocket: { eyebrow: "SNI'S TOOL BOX", title: '스니의 업무 툴 보관함', btn: '보관함 열기', hint: '내가 만든 툴이 들어 있어요.' },
+  museum: { eyebrow: "SNI'S CASE GALLERY", title: '스니의 사례 진열', btn: '진열장 열기', hint: '발표한 성공사례가 걸려 있어요.' }
+};
 
 async function route() {
   const name = (location.hash.replace(/^#\/?/, '') || 'home').split('?')[0];
   const authed = await db.getSession();
   if (!authed && name !== 'enter') return go('enter');
   if (authed && name === 'enter') return go('home');
+  if (GATES[name] && !state.gate[name]) { document.body.classList.remove('is-pocket'); renderGate(name); window.scrollTo(0, 0); return; }
   document.body.classList.toggle('is-pocket', name === 'pocket');
   (routes[name] || renderHome)();
   window.scrollTo(0, 0);
@@ -109,7 +117,7 @@ window.addEventListener('hashchange', route);
 
 function topbar(back) {
   return `<header class="topbar">
-    ${back ? `<a class="pill-btn" href="#/home">${BACK}${NAME.short}로</a>` : `<div class="brand">${bear(30)}${NAME.full}</div>`}
+    ${back ? `<a class="pill-btn" href="#/home">${BACK}하우스로</a>` : `<div class="brand">${bear(30)}${NAME.full}</div>`}
     ${back ? `<span class="brand">${bear(26)}${NAME.full}</span>` : `<button type="button" class="pill-btn" data-act="signout">${LOCK}레시피 덮기</button>`}
   </header>`;
 }
@@ -149,6 +157,53 @@ function renderEnter() {
       await db.signIn(input.value.trim());
       await reload();
       go('home');
+    } catch (ex) {
+      err.textContent = ex.message || '레시피가 맞지 않아요.';
+      err.hidden = false;
+      form.classList.remove('shake');
+      void form.offsetWidth;
+      form.classList.add('shake');
+      input.select();
+    } finally {
+      btn.disabled = false;
+    }
+  });
+}
+
+
+// ---------- 이중잠금 문 (예전 입장 화면 디자인) ----------
+function renderGate(name) {
+  const g = GATES[name];
+  app.innerHTML = `<section class="enter gate">
+    <a class="pill-btn gate-back" href="#/home">${BACK}하우스로</a>
+    <svg class="wand" aria-hidden="true" width="70" height="120" viewBox="0 0 120 220"><rect x="53" y="62" width="14" height="150" rx="7" fill="#FFFFFF" stroke="#3D4450" stroke-width="5"/><path d="M55 92l10-10M55 122l10-10M55 152l10-10M55 182l10-10" stroke="#8FD3F7" stroke-width="5" stroke-linecap="round"/><path d="M60 2l14 30 33 5-24 23 6 33-29-16-29 16 6-33-24-23 33-5z" fill="#FFC94D" stroke="#3D4450" stroke-width="5" stroke-linejoin="round"/></svg>
+    <div>
+      <div class="eyebrow">${g.eyebrow}</div>
+      <h1 class="sticker-title">${g.title}</h1>
+    </div>
+    <form class="enter-card" id="gate-form" novalidate>
+      ${bear(64, 'peek')}
+      <label for="gate-code">비밀 레시피를 넣어주세요</label>
+      <input id="gate-code" class="code-input" type="password" inputmode="numeric" autocomplete="off" required>
+      <button type="submit" class="primary-btn">${g.btn}</button>
+      <div class="error" id="gate-err" role="alert" hidden></div>
+      <div class="hint">${g.hint} 한 번 열면 레시피를 잠글 때까지 열려 있어요.</div>
+    </form>
+  </section>`;
+  const form = document.getElementById('gate-form');
+  const input = document.getElementById('gate-code');
+  const err = document.getElementById('gate-err');
+  input.focus();
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = form.querySelector('button');
+    btn.disabled = true;
+    err.hidden = true;
+    try {
+      await db.verifyCode(input.value.trim());
+      state.gate[name] = true;
+      if (name === 'museum') { go('home'); toast('진열장이 열렸어요. 액자를 눌러보세요'); }
+      else route();
     } catch (ex) {
       err.textContent = ex.message || '레시피가 맞지 않아요.';
       err.hidden = false;
@@ -877,6 +932,7 @@ document.addEventListener('click', async (e) => {
       if (b) window.open(b.url, '_blank', 'noopener');
       else toast('툴 주머니의 현황판에 주소를 넣으면 열려요');
     } else if (act === 'art') {
+      if (!state.gate.museum) { go('museum'); return; }
       const g = GALLERY.find((x) => x.id === t.dataset.art);
       const d = g && artNote(g);
       if (d && d.url) window.open(d.url, '_blank', 'noopener');
@@ -890,7 +946,7 @@ document.addEventListener('click', async (e) => {
       toast('곧 열릴 방이에요');
     } else if (act === 'signout') {
       await db.signOut();
-      Object.assign(state, { noteCode: '', unsealed: {}, items: [], secret: null, secretPw: '', purpose: '', ftype: '', use: '', pq: '', secretView: false, picked: null });
+      Object.assign(state, { noteCode: '', unsealed: {}, items: [], secret: null, secretPw: '', purpose: '', ftype: '', use: '', pq: '', secretView: false, picked: null, gate: {} });
       go('enter');
       toast('레시피를 잠갔어요');
     }
