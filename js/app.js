@@ -63,7 +63,7 @@ const bear = (size, cls = '') => `<svg class="bear ${cls}" width="${size}" heigh
   <path d="M45 88q5 4 10 0" fill="none" stroke="#0B2E45" stroke-width="2.4" stroke-linecap="round"/>
   <ellipse cx="28" cy="80" rx="5" ry="3" fill="#FF9FB8" opacity=".7"/><ellipse cx="72" cy="80" rx="5" ry="3" fill="#FF9FB8" opacity=".7"/>
 </svg>`;
-const KIND_LABEL = { DOC: '문서', FILE: '파일', HTML: 'HTML', BD: 'BD', URL: 'URL', LINK: '링크', PDF: 'PDF', IMG: '이미지', MENT: '표준멘트', PPT: 'PPT', DOCX: 'DOCX' };
+const KIND_LABEL = { DOC: '문서', FILE: '파일', HTML: 'HTML', BD: 'BD', URL: 'URL', LINK: '링크', PDF: 'PDF', IMG: '이미지', MENT: '표준멘트', PPT: 'PPT', DOCX: 'DOCX', MEMO: '쪽지' };
 const icon = (kind, size, color) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICONS[kind] || ICONS.URL}"/></svg>`;
 const kindTag = (kind) => `<span class="kind k-${kind}">${KIND_LABEL[kind] || kind}</span>`;
 const pocketLabel = (id) => (POCKETS.find((p) => p.id === id) || {}).label || id;
@@ -200,6 +200,7 @@ function renderHome() {
       ${btn(L.wardrobe, 'soon', '곰 옷장', 'soon')}
       ${btn(L.todo, 'soon', '할 일', 'soon note')}
       ${GALLERY.map(plaque).join('')}
+      ${memoZone()}
     </div>
     <nav class="scene-nav" aria-label="바로가기">
       <button type="button" class="lock-btn" data-act="signout" title="다시 열려면 비밀 레시피를 넣어야 해요">${LOCK}레시피 잠그기</button>
@@ -207,6 +208,69 @@ function renderHome() {
       <a class="pill-btn" href="#/pocket">툴 주머니 <b>${tools.length}</b></a>
     </nav>
   </div></section>`;
+}
+
+
+// ---------- 쪽지: 업무 메모를 종이비행기로 날려 둔다 (레시피 노트 > 개인 노트에 쪽지로 저장) ----------
+const PLANE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M22 3L2 11l7 3 3 7 10-18z"/><path d="M9 14l13-11"/></svg>';
+const memos = () => state.items.filter((d) => d.section === 'note' && d.kind === 'MEMO');
+const today = () => { const n = new Date(); return `${n.getFullYear()}.${String(n.getMonth() + 1).padStart(2, '0')}.${String(n.getDate()).padStart(2, '0')}`; };
+function memoZone() {
+  const list = memos().slice(0, 4);
+  return `<div class="memo-zone">
+    <button type="button" class="memo-fly" data-act="memo-write">${PLANE}쪽지 날리기</button>
+    <div class="memo-slips">${list.map((d, n) => `<button type="button" class="memo-slip s${n}" data-act="memo-read" data-memo="${d.id}"><b>${esc(d.title)}</b><span>${esc(d.date)}</span></button>`).join('') || '<span class="memo-empty">업무하다 떠오른 걸 쪽지로 남겨요</span>'}</div>
+  </div>`;
+}
+function openMemoWrite() {
+  sheetRoot.innerHTML = `<div class="sheet-back" id="sheet-back">
+    <form class="sheet memo-sheet" id="memo-form" role="dialog" aria-modal="true" aria-labelledby="memo-title" novalidate>
+      <h2 id="memo-title">${PLANE} 쪽지 날리기</h2>
+      <div class="f"><label for="memo-body">남길 내용</label><textarea id="memo-body" class="field-input memo-paper" placeholder="예: 김포 ○○의원 원장님께 혈액검사 패키지 다시 안내하기"></textarea></div>
+      <p class="note">첫 줄이 쪽지 제목이 돼요. 레시피 노트의 개인 노트에도 모여요.</p>
+      <div class="error" id="memo-err" role="alert" hidden></div>
+      <div class="btns"><button type="submit" class="go-btn">날리기</button><button type="button" class="ghost-btn" data-act="close-sheet">취소</button></div>
+    </form>
+  </div>`;
+  const f = document.getElementById('memo-form');
+  const ta = document.getElementById('memo-body');
+  ta.focus();
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const body = ta.value.trim();
+    const err = document.getElementById('memo-err');
+    if (!body) { err.textContent = '내용을 적어주세요.'; err.hidden = false; return; }
+    const title = body.split('\n')[0].slice(0, 40);
+    f.querySelector('button[type=submit]').disabled = true;
+    try {
+      await db.addItem({ section: 'note', kind: 'MEMO', tab: 'memo', sub: '', title, body, date: today(), url: '' });
+      closeSheet();
+      const plane = document.createElement('div');
+      plane.className = 'plane-fly';
+      plane.innerHTML = PLANE;
+      document.body.appendChild(plane);
+      setTimeout(() => plane.remove(), 1400);
+      await reload();
+      if (location.hash === '#/home' || location.hash === '') renderHome(); else route();
+      toast('쪽지를 날렸어요');
+    } catch (ex) {
+      err.textContent = ex.message || '쪽지를 남기지 못했어요.';
+      err.hidden = false;
+      f.querySelector('button[type=submit]').disabled = false;
+    }
+  });
+}
+function openMemoRead(id) {
+  const d = findItem(id);
+  if (!d) return;
+  sheetRoot.innerHTML = `<div class="sheet-back" id="sheet-back">
+    <div class="sheet memo-sheet" role="dialog" aria-modal="true" aria-labelledby="memo-read-title">
+      <h2 id="memo-read-title">${PLANE} 쪽지</h2>
+      <div class="memo-paper read">${esc(d.body || d.title)}</div>
+      <p class="note">${esc(d.date || '')}</p>
+      <div class="btns"><button type="button" class="ghost-btn" data-act="close-sheet">닫기</button><button type="button" class="ghost-btn del" data-del="${d.id}">${TRASH}지우기</button></div>
+    </div>
+  </div>`;
 }
 
 // ---------- 툴 주머니 ----------
@@ -433,7 +497,9 @@ function noteCard(d) {
   const sub = t && t.subs[d.sub] ? t.subs[d.sub] : '';
   const opened = d.locked ? state.unsealed[d.id] : null;
   const url = d.locked ? (opened && opened.url) : d.url;
-  const open = d.locked && !opened
+  const open = d.kind === 'MEMO'
+    ? `<button type="button" class="nc-open" data-act="memo-read" data-memo="${d.id}">읽기</button>`
+    : d.locked && !opened
     ? `<button type="button" class="nc-open locked" data-act="unlock-notes">${LOCK}잠김</button>`
     : url ? `<a class="nc-open" href="${esc(url)}" target="_blank" rel="noopener">열기</a>`
     : '<span class="nc-open disabled" aria-disabled="true">준비 중</span>';
@@ -769,6 +835,7 @@ document.addEventListener('click', async (e) => {
       await reload();
       if (state.secret) state.secret = await db.unlockSecret(state.secretPw);
       if (state.picked === d.id) state.picked = null;
+      closeSheet();
       toast('지웠어요');
       route();
     } catch (ex) { toast(ex.message || '지우지 못했어요'); }
@@ -815,6 +882,10 @@ document.addEventListener('click', async (e) => {
       if (d && d.url) window.open(d.url, '_blank', 'noopener');
       else if (d) go('notes');
       else toast('세 번째 발표자료를 알려주시면 걸어둘게요');
+    } else if (act === 'memo-write') {
+      openMemoWrite();
+    } else if (act === 'memo-read') {
+      openMemoRead(t.dataset.memo);
     } else if (act === 'soon') {
       toast('곧 열릴 방이에요');
     } else if (act === 'signout') {

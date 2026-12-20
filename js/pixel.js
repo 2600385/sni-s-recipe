@@ -29,7 +29,7 @@ const HOUSE_COLORS = Object.assign({}, COMMON, {
   q_t: '#FF9E9E', q_r: '#FF8080', q_l: '#E86464', q_o: '#6B2232', q_ol: '#C04A5A',
   n_t: '#9BE08A', n_r: '#6FCB66', n_l: '#58B552', n_o: '#2C5E2A', n_ol: '#4F9E48', star: '#FFFFFF',
   u_t: '#EAF6FF', u_r: '#C4E4FD', u_l: '#AAD5F8', u_o: '#2F5B8A', u_ol: '#7FB3E6',
-  z_t: '#B5577C', z_r: '#96405F', z_l: '#7E3350', z_o: '#2E0F1E', z_ol: '#5A2240', g_r2: '#F2BA2E',
+  z_t: '#F6F1FF', z_r: '#E6DCFC', z_l: '#D6C8F7', z_o: '#4A3A7A', z_ol: '#A893E2', g_r2: '#F2BA2E',
   dA: '#DDF0FF', dB: '#C6E3FC', rcA: '#D94468', rcB: '#C23458', ne1: '#FF5FA8', ne2: '#7FA8F0'
 });
 
@@ -340,8 +340,9 @@ function house() {
   let star = '';
   [[20, 14], [44, 34], [230, 18], [212, 40], [14, 96], [244, 104], [64, 8], [188, 6], [100, 140], [160, 146]].forEach((s) => { star += 'M' + s[0] + ' ' + s[1] + 'h1v1h-1zM' + (s[0] - 1) + ' ' + (s[1] + 1) + 'h3v1h-3zM' + s[0] + ' ' + (s[1] + 2) + 'h1v1h-1z'; });
 
-  // 미술관(맨 뒤): 높은 벽에 성공사례 액자 세 개
-  room(0, 0, 22, 'v', (i, j) => (i >= 9 && i < 13 ? (Math.floor(j / 2) % 2 === 0 ? 'rcA' : 'rcB') : wood(i, j)));
+  // 미술관(맨 뒤, 조금 떨어져 있음): 연보라 벽에 성공사례 액자 세 개, 레드카펫으로 이어짐
+  const carpet = (i, j) => (Math.floor((i + j) / 2) % 2 === 0 ? 'rcA' : 'rcB');
+  room(-8, -8, 22, 'v', (i, j) => ((i >= 9 && i < 13) || (j >= 9 && j < 13) ? carpet(i, j) : wood(i, j)));
   const frameDeco = (spans, fills) => (w, t) => {
     if (t < 1.4) return 'g_r';
     for (let n = 0; n < spans.length; n++) {
@@ -354,20 +355,27 @@ function house() {
     }
     return null;
   };
-  wallJ(0, 22, 0, 26, 'z', null, frameDeco([[3, 10], [13, 20]], [['k_o', 'c2'], ['fl4', 'c3']]));
-  wallI(0, 22, 0, 26, 'z', null, frameDeco([[7.5, 14.5]], [['p_rs', 'c1']]));
-  box(-1, -1, 0, 1, 1, 26, 'z');
-  L.g1 = pct(P(0, 11, 27));
-  L.g2 = pct(P(6.5, 0, 27));
-  L.g3 = pct(P(16.5, 0, 27));
-  [[7, 6], [7, 16], [15, 6], [15, 16]].forEach((q) => { box(q[0], q[1], 0, 0.8, 0.8, 6, 'g'); });
-  box(15, 15, 0, 2, 5, 3, 'p');
-  Rm.museum = pct(P(22, 0, 20));
+  wallJ(-8, 14, -8, 26, 'z', null, frameDeco([[-5, 2], [5, 12]], [['k_o', 'c2'], ['fl4', 'c3']]));
+  wallI(-8, 14, -8, 26, 'z', null, frameDeco([[-0.5, 6.5]], [['p_rs', 'c1']]));
+  box(-9, -9, 0, 1, 1, 26, 'z');
+  L.g1 = pct(P(-8, 3, 27));
+  L.g2 = pct(P(-1.5, -8, 27));
+  L.g3 = pct(P(8.5, -8, 27));
+  [[0, -3], [0, 6], [6, -3], [6, 6]].forEach((q) => { box(q[0], q[1], 0, 0.8, 0.8, 6, 'g'); });
+  box(2, 2, 0, 2, 5, 3, 'p');
+  Rm.museum = pct(P(14, -8, 20));
 
-  bridge(8, 22, 6, 8);
-  bridge(22, 8, 8, 6);
+  // 레드카펫 다리: 미술관 → 침실, 미술관 → 주방 (금색 기둥)
+  const redCarpet = (i0, j0, wi, dj) => {
+    box(i0, j0, -3, wi, dj, 3, 'q');
+    floor(i0, i0 + wi, j0, j0 + dj, carpet);
+  };
+  redCarpet(8, 14, 6, 16);
+  redCarpet(14, 8, 16, 6);
+  [[8, 18], [13.4, 18], [8, 25], [13.4, 25]].forEach((q) => box(q[0], q[1], 0, 0.6, 0.6, 5, 'g'));
+  [[18, 8], [18, 13.4], [25, 8], [25, 13.4]].forEach((q) => box(q[0], q[1], 0, 0.6, 0.6, 5, 'g'));
 
-  // 주방(오른쪽): 받침대 위 레시피북 = 레시피 노트 (보고서 · 발표자료)
+  // 주방(오른쪽): 식탁 위 레시피북 = 레시피 노트 (보고서 · 발표자료), 장식장엔 컵
   room(30, 0, 22, 'v', (i, j) => ((Math.floor(i / 2) + Math.floor(j / 2)) % 2 === 0 ? 'hA' : 'hB'));
   wallJ(30, 52, 0, 22, 'm', null, (iw, t) => {
     if (iw >= 33 && iw <= 39 && t >= 5 && t <= 12) return (iw < 33.8 || iw > 38.2 || t < 6 || t > 11 || Math.abs(iw - 36) < 0.4) ? 'w_t' : 'k_t';
@@ -375,12 +383,21 @@ function house() {
   });
   wallI(0, 22, 30, 22, 'm', [[8, 14]]);
   box(29, -1, 0, 1, 1, 22, 'm');
-  // 보고서 바인더 선반
-  box(42, 0, 0, 9, 2.5, 15, 'b', (f, u, t) => {
+  // 장식장: 선반마다 컵
+  box(42, 0, 0, 9, 2.5, 15, 'p', (f, u, t) => {
     if (f !== 3) return null;
-    if ((t >= 5 && t < 6) || (t >= 10 && t < 11)) return '.t';
-    if (t > 1 && t < 14.5 && u > 0.4 && u < 8.6) return ['c2', 'mg1', 'c3', 'mg2', 'fl4'][Math.floor(u * 1.4) % 5];
-    return null;
+    if (u < 0.5 || u > 8.5 || t < 0.6 || t > 14.4) return null;
+    if ((t >= 5 && t < 5.8) || (t >= 10 && t < 10.8)) return 'p_t';
+    return 'w_r';
+  });
+  const CUP = ['XXXH', 'XXX.', '.X..'];
+  let cupN = 0;
+  [4.8, 9.8, 14.6].forEach((tz) => {
+    for (let iw = 43.4; iw < 50.6; iw += 1.8) {
+      const q = P(iw, 2.5, 15 - tz + 0.6);
+      stamp(CUP, q[0] - 1, q[1] - 3, { X: ['c2', 'mg1', 'c3', 'fl4'][cupN % 4], H: 'gl' });
+      cupN++;
+    }
   });
   const fr = box(31, 1, 0, 4, 6, 26, 'w', (f, s, t) => {
     if (f !== 2) return null;
@@ -394,19 +411,29 @@ function house() {
   bearOn(fr);
   box(31, 15, 0, 4, 6, 11, 'w');
   box(31, 15, 11, 4, 6, 2, 'p');
-  box(41.5, 10.5, 0, 3, 3, 9, 'b');
-  box(40, 9, 9, 6, 5, 1, 'p');
-  const book = box(40.3, 9.3, 10, 5.4, 4.4, 1, 'w', (f, a, t, x, y) => {
+  // 식탁 (분홍 식탁보) + 의자 둘
+  [[38.4, 8.4], [44.8, 8.4], [38.4, 13], [44.8, 13]].forEach((q) => box(q[0], q[1], 0, 0.8, 0.8, 7, 'b'));
+  box(38, 8, 7, 8, 6, 1.5, 'p', (f, a, t) => (f !== 1 && t > 0.9 ? 'p_rb' : null));
+  box(40, 15.2, 0, 0.6, 0.6, 3.5, 'b');
+  box(39.4, 14.8, 3.5, 3, 2.4, 1.2, 'w');
+  box(39.4, 16.6, 4.7, 3, 0.6, 5, 'w');
+  box(47.6, 10, 0, 0.6, 0.6, 3.5, 'b');
+  box(47.2, 9.4, 3.5, 2.4, 3, 1.2, 'w');
+  box(49, 9.4, 4.7, 0.6, 3, 5, 'w');
+  const book = box(39.5, 9, 8.5, 5.4, 4.4, 1, 'w', (f, a, t, x, y) => {
     if (f !== 1) return null;
     const di = (x + 0.5 - 128) / 2, sm = y + 0.5 - 36;
     const i = (di + sm) / 2, j = (sm - di) / 2;
-    if (Math.abs(i - 43) < 0.35) return 'p_rs';
+    if (Math.abs(i - 42.2) < 0.35) return 'p_rs';
     return Math.floor(j * 2) % 2 === 0 ? 'w_t' : 'w_l';
   });
   heartAt([book.R[0] - 4, book.R[1] + 2]);
   stamp(['XX.XX', 'XXOXX', 'XX.XX'], (book.Bk[0] + book.F[0]) / 2 - 2, book.Bk[1] - 2, { X: 'rib', O: 'ribk' });
-  L.book = pct(P(43, 11.5, 18));
+  const tc = P(45.6, 12.4, 9.6);
+  stamp(['.XX.', 'XXXH', '.XX.'], tc[0] - 2, tc[1] - 2, { X: 'mg1', H: 'gl' });
+  L.book = pct(P(42, 11, 16));
   Rm.kitchen = pct(P(52, 0, 30));
+
 
   // 침실: 곰 옷장 · 할 일 게시판
   room(0, 30, 22, 'v', (i, j) => ((Math.floor(i / 2) + Math.floor(j / 2)) % 2 === 0 ? 'cA' : 'cB'));

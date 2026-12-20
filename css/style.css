@@ -637,7 +637,7 @@ select.field-input { appearance: auto; }
 .px-tag.note { background: #FFF6A6; }
 .px-room { position: absolute; transform: translate(-50%, -100%); white-space: nowrap; padding: 3px 14px; border-radius: 14px; color: #FFFFFF; font-family: 'Jua', sans-serif; font-size: clamp(12px, 1.4vw, 18px); pointer-events: none; }
 .px-room.below { transform: translate(-50%, 0); }
-.px-room.kitchen { background: #2F5E4E; } .px-room.pc { background: #3E79B0; } .px-room.bedroom { background: #A23A6E; } .px-room.museum { background: #7E3350; }
+.px-room.kitchen { background: #2F5E4E; } .px-room.pc { background: #3E79B0; } .px-room.bedroom { background: #A23A6E; } .px-room.museum { background: #7B62C9; }
 .px-plaque {
   position: absolute; transform: translate(-50%, -100%); display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 3px 9px; border-radius: 6px;
   background: #FFF8E6; border: 2px solid #C08A26; box-shadow: 0 3px 0 #6B3F12; color: #3A2840; cursor: pointer; white-space: nowrap; font-family: inherit;
@@ -678,3 +678,29 @@ select.field-input { appearance: auto; }
   .px-plaque { padding: 1px 4px; } .px-plaque span { display: none; } .px-plaque b { font-size: 9px; }
   .px-tag { padding: 0 5px; border-width: 1.5px; font-size: 10px; }
 }
+
+/* ---------- 쪽지 (종이비행기) ---------- */
+.memo-zone { position: absolute; left: 3%; bottom: 5%; width: 30%; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.memo-fly {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px 0 12px; border-radius: 21px; border: 2px solid #3E79B0;
+  background: #FFFFFF; color: #2F5F9E; font-family: 'Jua', sans-serif; font-size: clamp(13px, 1.2vw, 16px); box-shadow: 0 3px 0 #3E79B0; cursor: pointer;
+}
+.memo-fly:hover svg { animation: jiggle .5s ease; }
+.memo-slips { display: flex; flex-wrap: wrap; gap: 8px; }
+.memo-slip {
+  position: relative; width: clamp(96px, 9vw, 128px); min-height: 58px; padding: 12px 9px 7px; border: 0; border-radius: 3px; cursor: pointer; text-align: left;
+  background: repeating-linear-gradient(180deg, #FFFDF3 0 13px, #EAF2FF 13px 14px); box-shadow: 0 6px 12px rgba(61, 68, 80, .16);
+  display: flex; flex-direction: column; gap: 4px; font-family: inherit; color: #3A2840;
+}
+.memo-slip::before { content: ""; position: absolute; left: 50%; top: -6px; width: 34px; height: 12px; translate: -50% 0; background: rgba(255, 159, 184, .75); rotate: -4deg; }
+.memo-slip b { font-size: clamp(10px, .9vw, 12px); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.memo-slip span { font-size: 10px; color: #6B5A70; }
+.memo-slip.s0 { rotate: -4deg; } .memo-slip.s1 { rotate: 3deg; } .memo-slip.s2 { rotate: -2deg; } .memo-slip.s3 { rotate: 4deg; }
+.memo-slip:hover { translate: 0 -3px; }
+.memo-empty { font-size: 12px; font-weight: 700; color: #6B5A70; background: rgba(255, 255, 255, .7); padding: 4px 10px; border-radius: 10px; }
+.memo-paper { min-height: 140px; line-height: 26px; background: repeating-linear-gradient(180deg, #FFFDF3 0 25px, #DCE8FB 25px 26px); }
+.memo-paper.read { padding: 4px 14px; border-radius: 10px; white-space: pre-wrap; font-size: 16px; }
+@keyframes fly { 0% { transform: translate(0, 0) rotate(-10deg) scale(1); opacity: 1 } 100% { transform: translate(60vw, -60vh) rotate(18deg) scale(.6); opacity: 0 } }
+.plane-fly { position: fixed; left: 12vw; bottom: 12vh; z-index: 60; color: #3E79B0; animation: fly 1.3s cubic-bezier(.4, 0, .6, 1) forwards; pointer-events: none; }
+.plane-fly svg { width: 48px; height: 48px; }
+@media (max-width: 760px) { .memo-zone { position: static; width: auto; } }
