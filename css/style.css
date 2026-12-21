@@ -702,8 +702,8 @@ select.field-input { appearance: auto; }
 .memo-empty { font-size: 12px; font-weight: 700; color: #6B5A70; background: rgba(255, 255, 255, .7); padding: 4px 10px; border-radius: 10px; }
 .memo-paper { min-height: 140px; line-height: 26px; background: repeating-linear-gradient(180deg, #FFFDF3 0 25px, #DCE8FB 25px 26px); }
 .memo-paper.read { padding: 4px 14px; border-radius: 10px; white-space: pre-wrap; font-size: 16px; }
-@keyframes fly { 0% { transform: translate(0, 0) rotate(-10deg) scale(1); opacity: 1 } 100% { transform: translate(60vw, -60vh) rotate(18deg) scale(.6); opacity: 0 } }
-.plane-fly { position: fixed; left: 12vw; bottom: 12vh; z-index: 60; color: #3E79B0; animation: fly 1.3s cubic-bezier(.4, 0, .6, 1) forwards; pointer-events: none; }
+@keyframes plane-away { 0% { transform: translate(0, 0) rotate(-10deg) scale(1); opacity: 1 } 100% { transform: translate(60vw, -60vh) rotate(18deg) scale(.6); opacity: 0 } }
+.plane-fly { position: fixed; left: 12vw; bottom: 12vh; z-index: 60; color: #3E79B0; animation: plane-away 1.3s cubic-bezier(.4, 0, .6, 1) forwards; pointer-events: none; }
 .plane-fly svg { width: 48px; height: 48px; }
 @media (max-width: 760px) { .memo-zone { position: static; width: auto; } }
 
